@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- oni-dev: the WSL half of LiveDev. It watches and builds the mod, guards
+       the new DLL against the boot DLL, renames it and pins boot types with Mono.Cecil (MIT), stages
+       it, and asks the in-game OniLiveDev host to swap it in. All Cecil work happens here, under
+       CoreCLR, so nothing of it runs inside ONI's process. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <AssemblyName>oni-dev</AssemblyName>
+    <RootNamespace>OniDev</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+  </ItemGroup>
+
+</Project>

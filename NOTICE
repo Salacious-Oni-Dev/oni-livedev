@@ -1,0 +1,22 @@
+oni-livedev
+Copyright (c) 2026 Salacious
+
+Licensed under the MIT License; see LICENSE.
+
+Oxygen Not Included is developed and published by Klei Entertainment. This project is
+not affiliated with or endorsed by Klei Entertainment.
+
+This repository contains no file of the game: no Klei source code, game binaries, game
+assets or game data. Building it needs an installed copy of the game, whose assemblies
+are referenced at build time and are not copied into the output.
+
+Third-party components, each under its own license, none redistributed here:
+
+- Mono.Cecil (https://github.com/jbevain/cecil), licensed under the MIT License,
+  Copyright (c) 2008 - 2015 Jb Evain and Copyright (c) 2008 - 2011 Novell, Inc.
+  Restored from NuGet when the oni-dev tool is built.
+- Harmony (https://github.com/pardeike/Harmony), licensed under the MIT License,
+  Copyright (c) 2017 Andreas Pardeike. The copy the game ships; referenced at build time.
+
+Credits (ideas, no code): Fast Script Reload (MIT) for redirecting a running method to a
+rebuilt copy, and the BepInEx ScriptEngine for the rename-and-load pattern.

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- LiveDevTest: the trivial mod the LiveDev demo edits while ONI runs. One
+       Harmony postfix, one plain helper it calls, and one pinned component that exists only so
+       the guard has a serializable type to refuse. Built by the oni-dev CLI with
+       -p:OniLiveDev=true, for the boot copy as well, so boot and reload share the same codegen
+       settings. -->
+  <PropertyGroup>
+    <AssemblyName>LiveDevTest</AssemblyName>
+    <RootNamespace>LiveDevTest</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Offline self-test fixtures (`oni-dev selftest`): -p:LiveDevVariant=X compiles the
+       LIVEDEV_VARIANT_X edits below, so the guard and the rewriter are tested against real
+       compiler output without editing files. A normal or live-demo build sets no variant. -->
+  <PropertyGroup Condition="'$(LiveDevVariant)' != ''">
+    <DefineConstants>$(DefineConstants);LIVEDEV_VARIANT_$(LiveDevVariant)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Patches.cs" />
+    <Compile Include="Helper.cs" />
+    <Compile Include="LiveDevProbe.cs" />
+    <Compile Include="LiveDevB.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="mod.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

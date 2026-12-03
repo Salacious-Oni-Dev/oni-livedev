@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- OniLiveDev: the dev-only LiveDev host mod. It is never shipped to players
+       and nothing references it. It deliberately carries NO Cecil and NO compiler: the oni-dev
+       CLI does all rewriting in WSL, and this host only loads bytes, swaps patches, migrates
+       statics and reports. The code editor's libraries (source reader, Roslyn) are the one exception:
+       they are referenced at compile time only and copied to bin/<cfg>/lib/, never to the mod root, so the
+       mod loader does not load them at boot; CodeLib.Install resolves them from lib/ on first use. -->
+  <PropertyGroup>
+    <OniFrameworkDir Condition="'$(OniFrameworkDir)' == ''">$(MSBuildThisFileDirectory)../../oni-framework-api/</OniFrameworkDir>
+    <Version>0.7.116</Version>
+    <AssemblyName>OniLiveDev</AssemblyName>
+    <RootNamespace>OniLiveDev</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="LiveDevMod.cs" />
+    <Compile Include="KanimStudioMenu.cs" />
+    <Compile Include="KanimStudioScreen.cs" />
+    <Compile Include="LiveDevServer.cs" />
+    <Compile Include="Reloader.cs" />
+    <Compile Include="KanimReloader.cs" />
+    <Compile Include="KanimFirstLoad.cs" />
+    <Compile Include="BuildMenuLive.cs" />
+    <Compile Include="KanimInstalled.cs" />
+    <Compile Include="KanimInspector.cs" />
+    <Compile Include="KanimInspectorRun.cs" />
+    <Compile Include="KanimEdit.cs" />
+    <Compile Include="Kanim2Save.cs" />
+    <Compile Include="Kanim2SaveRun.cs" />
+    <Compile Include="KanimEditRun.cs" />
+    <Compile Include="KanimPaint.cs" />
+    <Compile Include="KanimImageImport.cs" />
+    <Compile Include="KanimPaintRun.cs" />
+    <Compile Include="KanimModel.cs" />
+    <Compile Include="KanimCreate.cs" />
+    <Compile Include="KanimAtlas.cs" />
+    <Compile Include="KanimGif.cs" />
+    <Compile Include="KanimStudioGif.cs" />
+    <Compile Include="KanimInterp.cs" />
+    <Compile Include="KanimTracks.cs" />
+    <Compile Include="KanimPulse.cs" />
+    <Compile Include="KanimMeter.cs" />
+    <Compile Include="KanimStudio.cs" />
+    <Compile Include="KanimStudioRun.cs" />
+    <Compile Include="KanimRegistrationRun.cs" />
+    <Compile Include="ErrorCapture.cs" />
+    <Compile Include="LiveLog.cs" />
+    <Compile Include="Json.cs" />
+    <Compile Include="CodeLib.cs" />
+    <Compile Include="CodeLive.cs" />
+    <Compile Include="P8Probe.cs" />
+    <Compile Include="CodeGame.cs" />
+    <Compile Include="CodeView.cs" />
+    <Compile Include="CodeClone.cs" />
+    <Compile Include="CodeBuild.cs" />
+    <Compile Include="CodeAccess.cs" />
+    <Compile Include="KanimStudioCode.cs" />
+    <Compile Include="LogicGraphRun.cs" />
+  </ItemGroup>
+
+  <!-- ImGui.NET, for the DevTools panel. It is read from the game's own Managed folder and never
+       copied: pass -p:OniManagedDir=<game>/OxygenNotIncluded_Data/Managed/, or set ONI_GAME_ROOT. -->
+  <PropertyGroup>
+    <OniManagedDir Condition="'$(OniManagedDir)' == '' And '$(ONI_GAME_ROOT)' != ''">$(ONI_GAME_ROOT)/OxygenNotIncluded_Data/Managed/</OniManagedDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <!-- The framework library: LogicGraph, LogicGraphRunner, KanimClones, KanimPorts live in OniFramework.Library
+         (namespace OniFramework.Studio), its own mod that loads first; not copied here. -->
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="OniFramework.Library"><HintPath>$(OniFrameworkDir)OniFramework.Library/bin/Release/OniFramework.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ImGui.NET"><HintPath>$(OniManagedDir)ImGui.NET.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="ImGui"><HintPath>$(OniManagedDir)ImGui.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(OniManagedDir)UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(OniManagedDir)UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(OniManagedDir)UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(OniManagedDir)Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(ModLibDir)UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(ModLibDir)UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- The source reader and Roslyn libraries load on demand; their
+       analyzers never run on this project. Every runtime dll of these packages and their dependencies (11) goes to
+       lib/ after the build. -->
+  <ItemGroup>
+    <PackageReference Include="ICSharpCode.Decompiler" Version="11.2.0.10050" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" ExcludeAssets="analyzers;build;buildTransitive" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CopyCodeLib" AfterTargets="Build">
+    <ItemGroup>
+      <CodeLibDll Include="@(RuntimeCopyLocalItems)" Condition="'%(Extension)' == '.dll'" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CodeLibDll)" DestinationFolder="$(OutDir)lib/" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup>
+    <None Include="mod.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="mod_info.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

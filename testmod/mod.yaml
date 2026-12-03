@@ -1,0 +1,3 @@
+title: "LiveDevTest (LiveDev demo mod)"
+description: "Dev-only test mod for the OniLiveDev hot-reload prototype: one Harmony postfix on Game.Update that logs once a second, and one helper method. Never shipped."
+staticID: "LiveDevTest"

@@ -1,0 +1,7 @@
+bin/
+obj/
+*.user
+.vs/
+demo-work/
+*.jsonl
+tests/splice/out/

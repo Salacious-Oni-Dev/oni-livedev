@@ -1,0 +1,58 @@
+<Project>
+
+  <!-- Shared settings for the two GAME-SIDE projects (host/, testmod/). The CLI (cli/) is a
+       .NET 9 tool and does not see this file: cli/Directory.Build.props stops MSBuild's upward
+       search, because MSBuild imports only the nearest one.
+       The toolchain block is copied from the SDK framework's Directory.Build.props (same game, same
+       Harmony 2.4.2 / net48 floor). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);CS1701;CS1702;MSB3277</NoWarn>
+  </PropertyGroup>
+
+  <!-- The vendored game assemblies. The oni-dev CLI passes -p:ModLibDir=<its lib directory>/, so a
+       checkout anywhere (a git worktree included) builds against the same
+       files the CLI pins with; a bare `dotnet build` in the main checkout falls back to ../lib. -->
+  <PropertyGroup Condition="'$(ModLibDir)' == ''">
+    <ModLibDir>$(MSBuildThisFileDirectory)..\lib\</ModLibDir>
+  </PropertyGroup>
+
+  <!-- ONI_LIVE_DEV, the dev-build switch. A mod opts in by importing this props
+       file (or copying this block). The oni-dev CLI builds with -p:OniLiveDev=true. A normal build
+       leaves it unset, and the shipped DLL then contains nothing LiveDev-related.
+         ONI_LIVE_DEV     for a mod author's own dev-only diagnostics (optional; the host needs
+                          no #if in the mod, since it finds OnLiveReload / [LiveDevKeep] by name)
+         Optimize=false   emits [Debuggable(DisableOptimizations)] so Mono does not inline the
+                          mod's methods into each other (UNVERIFIED on Unity Mono, and
+                          the demo checks it)
+         Deterministic    an unchanged method compiles to identical IL, so the CLI's guard sees
+                          no false "changed" -->
+  <PropertyGroup Condition="'$(OniLiveDev)' == 'true'">
+    <DefineConstants>$(DefineConstants);ONI_LIVE_DEV</DefineConstants>
+    <Optimize>false</Optimize>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Game / Unity assemblies: reference-only, never redistributed. ModLibDir defaults to ../lib
+       beside this checkout; point it at the game's OxygenNotIncluded_Data/Managed folder with
+       -p:ModLibDir=DIR/ (or copy those DLLs into ../lib). -->
+  <ItemGroup>
+    <Reference Include="0Harmony"><HintPath>$(ModLibDir)0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(ModLibDir)Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(ModLibDir)Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(ModLibDir)UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(ModLibDir)UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+</Project>

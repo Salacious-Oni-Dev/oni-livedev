@@ -1,0 +1,4 @@
+<Project>
+  <!-- Deliberately empty: stops MSBuild's upward search, so the game-side ../Directory.Build.props
+       (net48, game references) does not apply to this .NET 9 tool. -->
+</Project>

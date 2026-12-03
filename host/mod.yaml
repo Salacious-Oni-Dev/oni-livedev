@@ -1,0 +1,3 @@
+title: "OniLiveDev (dev-only hot reload host)"
+description: "DEVELOPER TOOL, not for play. Hot-reloads another dev mod's code into a running ONI: the oni-dev CLI builds the mod, rewrites the DLL and sends it here, and this host swaps the mod's Harmony patches to the new copy without a restart. It listens on TCP port 9790 ONLY on the Windows side of the WSL virtual adapter, and every request must carry the per-session token it writes to its own folder at startup. If no WSL adapter exists, it does not listen at all. Install it only on a single-user dev machine."
+staticID: "OniLiveDev"
